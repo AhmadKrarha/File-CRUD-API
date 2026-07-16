@@ -15,10 +15,10 @@
   },
   {
     "Id": 3,
-    "Name": "Jane Smith",
-    "Email": "jane@example.com",
-    "PhoneNumber": "0793333333",
-    "IsActive": false
+    "Name": "hammodeh",
+    "Email": "hammodeh@hammodeh.com ",
+    "PhoneNumber": "077896357",
+    "IsActive": true
   },
   {
     "Id": 4,
@@ -68,5 +68,12 @@
     "Email": "peter@example.com",
     "PhoneNumber": "0790000000",
     "IsActive": false
+  },
+  {
+    "Id": 11,
+    "Name": "ahmad",
+    "Email": "ahmad@gmail.com",
+    "PhoneNumber": "0780976759",
+    "IsActive": true
   }
 ]

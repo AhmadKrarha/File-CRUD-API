@@ -8,7 +8,7 @@ namespace CustomerCRUDproject.DTOs
         public string Name { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string PhoneNumber { get; set; } = string.Empty;
-        public bool IsActive { get; set; }
+        public string? Status { get; set; }
     }
 
     public class CustomerCreateUpdateDto
@@ -25,6 +25,6 @@ namespace CustomerCRUDproject.DTOs
         public string PhoneNumber { get; set; } = string.Empty;
 
         [Required]
-        public bool IsActive { get; set; }
+        public string? Status { get; set; }
     }
 }

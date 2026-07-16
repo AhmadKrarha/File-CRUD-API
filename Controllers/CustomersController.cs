@@ -21,6 +21,7 @@ namespace CustomerCRUDproject.Controllers
             var customers = _customerService.GetAllCustomers();
             return Ok(customers);
         }
+    
 
         [HttpGet("{id}")]
         public ActionResult<CustomerReadDto> GetById(int id)

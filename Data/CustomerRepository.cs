@@ -1,6 +1,5 @@
 ﻿using System.Text.Json;
 using CustomerCRUDproject.Models;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace CustomerCRUDproject.Repositories
 {
@@ -21,7 +20,7 @@ namespace CustomerCRUDproject.Repositories
                 return new List<Customer>();
             }
             return JsonSerializer.Deserialize<List<Customer>>(jsonData) ?? new List<Customer>();
-        }
+        }  
 
         public void SaveAllCustomers(List<Customer> customers)
         {

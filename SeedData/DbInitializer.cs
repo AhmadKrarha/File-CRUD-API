@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using CustomerCRUDproject.Data;
 using CustomerCRUDproject.Models;
 
-namespace CustomerCRUDproject.Data
+namespace CustomerCRUDproject.SeedData
 {
     public static class DbInitializer
     {

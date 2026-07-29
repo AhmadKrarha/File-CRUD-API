@@ -1,6 +1,42 @@
 @CustomerCRUDproject_HostAddress = http://localhost:5250
 
-GET {{CustomerCRUDproject_HostAddress}}/weatherforecast/
+### Get All Customers
+GET {{CustomerCRUDproject_HostAddress}}/api/customers
 Accept: application/json
 
-###
+### Get Customer By Id
+GET {{CustomerCRUDproject_HostAddress}}/api/customers/1
+Accept: application/json
+
+### Create New Customer
+POST {{CustomerCRUDproject_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "phoneNumber": "1234567890",
+  "status": "Active"
+}
+
+### Update Customer (PUT)
+PUT {{CustomerCRUDproject_HostAddress}}/api/customers/1
+Content-Type: application/json
+
+{
+  "name": "John Doe Updated",
+  "email": "john.updated@example.com",
+  "phoneNumber": "0987654321",
+  "status": "Inactive"
+}
+
+### Patch Customer
+PATCH {{CustomerCRUDproject_HostAddress}}/api/customers/1
+Content-Type: application/json
+
+{
+  "status": "Suspended"
+}
+
+### Delete Customer
+DELETE {{CustomerCRUDproject_HostAddress}}/api/customers/1

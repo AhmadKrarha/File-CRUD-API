@@ -1,10 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using CustomerCRUDproject.DTOs;
 using CustomerCRUDproject.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using CustomerCRUDproject.Services;
 
 namespace CustomerCRUDproject.Data
@@ -12,17 +8,20 @@ namespace CustomerCRUDproject.Data
     public class CustomerService : ICustomerService
     {
         private readonly ApplicationDbContext _context;
+        private readonly ILogger<CustomerService> _logger;
 
-        public CustomerService(ApplicationDbContext context)
+        public CustomerService(ApplicationDbContext context, ILogger<CustomerService> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         public async Task<IEnumerable<CustomerReadDto>> GetAllCustomers()
         {
             var customers = await _context.Customers.Where(c => !c.IsDeleted).ToListAsync();
+            _logger.LogInformation("Retrieved {Count} customers from the database.", customers.Count);
 
-            return customers.Select(c => new CustomerReadDto
+            var customerDtos = customers.Select(c => new CustomerReadDto
             {
                 Id = c.Id,
                 Name = c.FullName,
@@ -30,23 +29,36 @@ namespace CustomerCRUDproject.Data
                 PhoneNumber = c.ContactNumber,
                 Status = c.Status
             }).ToList();
+
+            _logger.LogInformation("Mapped {Count} customers to CustomerReadDto.", customers.Count);
+
+            return customerDtos;
         }
 
         public async Task<CustomerReadDto?> GetCustomerById(int id)
         {
             var customer = await _context.Customers
                 .FirstOrDefaultAsync(c => c.Id == id && !c.IsDeleted);
+            _logger.LogInformation("Retrieved customer with ID {CustomerId} from the database.", id);
 
-            if (customer == null) return null;
+            if (customer == null)
+            {
+                _logger.LogWarning("Customer with ID {CustomerId} not found.", id);
+                return null;
+            }
+          
 
-            return new CustomerReadDto
+            var CustmoerDto = new CustomerReadDto
             {
                 Id = customer.Id,
                 Name = customer.FullName,
                 Email = customer.Email,
                 PhoneNumber = customer.ContactNumber,
                 Status = customer.Status
+
             };
+            _logger.LogInformation("Mapped customer with ID {CustomerId} to CustomerReadDto.", id);
+            return CustmoerDto;
         }
 
         public async Task<CustomerReadDto> CreateCustomer(CustomerCreateUpdateDto dto)
@@ -61,11 +73,13 @@ namespace CustomerCRUDproject.Data
                 CreatedAt = DateTime.UtcNow,
                 IsDeleted = false
             };
+            _logger.LogInformation("Creating a new customer with name: {CustomerName}", dto.Name);
 
             await _context.Customers.AddAsync(newCustomer);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("New customer created with ID: {CustomerId}", newCustomer.Id);
 
-            return new CustomerReadDto
+            var CustomerDto = new CustomerReadDto
             {
                 Id = newCustomer.Id,
                 Name = newCustomer.FullName,
@@ -73,15 +87,20 @@ namespace CustomerCRUDproject.Data
                 PhoneNumber = newCustomer.ContactNumber,
                 Status = newCustomer.Status
             };
+            _logger.LogInformation("Mapped new customer with ID {CustomerId} to CustomerReadDto.", newCustomer.Id);
+            return CustomerDto;
         }
 
         public async Task<CustomerReadDto?> UpdateCustomer(int id, CustomerCreateUpdateDto dto)
         {
             var customer = await _context.Customers
                 .FirstOrDefaultAsync(c => c.Id == id && !c.IsDeleted);
+            _logger.LogInformation("Attempting to update customer with ID {CustomerId}.", id);
 
-            if (customer == null) return null;
-
+            if (customer == null)
+            { _logger.LogWarning("Customer with ID {CustomerId} not found for update.", id);    
+                return null;
+            }
             customer.FullName = dto.Name;
             customer.Email = dto.Email;
             customer.ContactNumber = dto.PhoneNumber;
@@ -89,7 +108,7 @@ namespace CustomerCRUDproject.Data
             customer.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
-
+            _logger.LogInformation("Customer with ID {CustomerId} updated successfully.", id);
             return new CustomerReadDto
             {
                 Id = customer.Id,
@@ -104,8 +123,11 @@ namespace CustomerCRUDproject.Data
         {
             var customer = await _context.Customers
                 .FirstOrDefaultAsync(c => c.Id == id && !c.IsDeleted);
+            _logger.LogInformation("Attempting to patch customer with ID {CustomerId}.", id);
 
-            if (customer == null) return null;
+            if (customer == null) {
+                _logger.LogWarning("Customer with ID {CustomerId} not found for patching.", id);
+                return null; }
 
             if (!string.IsNullOrWhiteSpace(dto.Name)) customer.FullName = dto.Name;
             if (!string.IsNullOrWhiteSpace(dto.Email)) customer.Email = dto.Email;
@@ -115,8 +137,9 @@ namespace CustomerCRUDproject.Data
             customer.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
+            _logger.LogInformation("Customer with ID {CustomerId} patched successfully.", id);
 
-            return new CustomerReadDto
+            var CustomerDto = new CustomerReadDto
             {
                 Id = customer.Id,
                 Name = customer.FullName,
@@ -124,19 +147,27 @@ namespace CustomerCRUDproject.Data
                 PhoneNumber = customer.ContactNumber,
                 Status = customer.Status
             };
+            _logger.LogInformation("Mapped patched customer with ID {CustomerId} to CustomerReadDto.", id);
+            return CustomerDto;
         }
 
-        public bool DeleteCustomer(int id)
+        public async Task<bool> DeleteCustomer(int id)
         {
-            var customer = _context.Customers
-                .FirstOrDefault(c => c.Id == id && !c.IsDeleted);
+            var customer = await _context.Customers
+                .FirstOrDefaultAsync(c => c.Id == id && !c.IsDeleted); 
+            _logger.LogInformation("Attempting to delete customer with ID {CustomerId}.", id);
 
-            if (customer == null) return false;
+            if (customer == null)
+            {
+                _logger.LogWarning("Customer with ID {CustomerId} not found for deletion.", id);
+                return false;
+            }
 
             customer.IsDeleted = true;
             customer.UpdatedAt = DateTime.UtcNow;
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync(); 
+            _logger.LogInformation("Customer with ID {CustomerId} deleted successfully.", id);
             return true;
         }
     }

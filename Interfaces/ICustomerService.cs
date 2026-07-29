@@ -1,4 +1,4 @@
-﻿using CustomerCRUDproject.Data;
+using CustomerCRUDproject.Data;
 using CustomerCRUDproject.DTOs;
 
 namespace CustomerCRUDproject.Services
@@ -10,6 +10,6 @@ namespace CustomerCRUDproject.Services
         Task<CustomerReadDto> CreateCustomer(CustomerCreateUpdateDto dto);
         Task<CustomerReadDto?> UpdateCustomer(int id, CustomerCreateUpdateDto dto);
         Task<CustomerReadDto?> PatchCustomer(int id, CustomerCreateUpdateDto dto);
-        bool DeleteCustomer(int id);
+        Task<bool> DeleteCustomer(int id);
     }
 }

@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WcfService1", "..\WcfServic
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomerCRUDproject.Tests", "CustomerCRUDproject.Tests\CustomerCRUDproject.Tests.csproj", "{358E1DD8-D796-4816-9562-109A5D332F29}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NotificationService", "NotificationService\NotificationService.csproj", "{EE7C30BD-167C-4179-82D1-DF8383D4A4CA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{358E1DD8-D796-4816-9562-109A5D332F29}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{358E1DD8-D796-4816-9562-109A5D332F29}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{358E1DD8-D796-4816-9562-109A5D332F29}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EE7C30BD-167C-4179-82D1-DF8383D4A4CA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EE7C30BD-167C-4179-82D1-DF8383D4A4CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EE7C30BD-167C-4179-82D1-DF8383D4A4CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EE7C30BD-167C-4179-82D1-DF8383D4A4CA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

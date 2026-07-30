@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using CustomerCRUDproject.Models;
 using CustomerCRUDproject.Services;
 using CustomerCRUDproject.Mapping;
+using CustomerCRUDproject.Messaging;
 using static CustomerCRUDproject.DTOs.SubscriptionDtos;
 
 namespace CustomerCRUDproject.Data
@@ -13,10 +14,12 @@ namespace CustomerCRUDproject.Data
     public class SubscriptionService : ISubscriptionService
     {
         private readonly ApplicationDbContext _context;
+        private readonly IRabbitMqPublisher _publisher;
 
-        public SubscriptionService(ApplicationDbContext context)
+        public SubscriptionService(ApplicationDbContext context, IRabbitMqPublisher publisher)
         {
             _context = context;
+            _publisher = publisher;
         }
 
         public async Task<IEnumerable<SubscriptionResponseDto>> GetAllAsync()
@@ -72,6 +75,25 @@ namespace CustomerCRUDproject.Data
             var subscription = dto.ToNewModel();
             await _context.Subscriptions.AddAsync(subscription);
             await _context.SaveChangesAsync();
+
+            try
+            {
+                _publisher.Publish(new CrmEventMessage
+                {
+                    Event = "SubscriptionCreated",
+                    EntityType = "Subscription",
+                    EntityId = subscription.Id,
+                    Data = new Dictionary<string, object>
+                    {
+                        { "CustomerId", subscription.CustomerId },
+                        { "MSISDN", subscription.MSISDN }
+                    }
+                }, "subscription.created");
+            }
+            catch (Exception)
+            {
+                // Ignore publishing errors
+            }
 
             return subscription.ToDto();
         }
@@ -139,6 +161,21 @@ namespace CustomerCRUDproject.Data
             }
 
             await _context.SaveChangesAsync();
+
+            try
+            {
+                _publisher.Publish(new CrmEventMessage
+                {
+                    Event = "SubscriptionTerminated",
+                    EntityType = "Subscription",
+                    EntityId = subscription.Id
+                }, "subscription.terminated");
+            }
+            catch (Exception)
+            {
+                // Ignore publishing errors
+            }
+
             return true;
         }
     }

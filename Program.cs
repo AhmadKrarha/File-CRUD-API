@@ -6,8 +6,11 @@ using Scalar.AspNetCore;
 using Serilog;
 using RabbitMQ.Client;
 using System.Text;
+using CustomerCRUDproject.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>(); // Register RabbitMqPublisher as a singleton service
 
 builder.Services.AddSingleton<CustomerCRUDproject.Repositories.CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
@@ -17,10 +20,9 @@ builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
-
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-Log.Logger = new LoggerConfiguration()
+Log.Logger = new LoggerConfiguration()            // Configure Serilog
     .MinimumLevel.Information()
     .Enrich.FromLogContext()
     .WriteTo.Console()                                                     
@@ -35,12 +37,12 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 builder.Host.UseSerilog();
 
-builder.Services.AddStackExchangeRedisCache(options =>
+builder.Services.AddStackExchangeRedisCache(options =>                          // Configure Redis caching
 {
     options.Configuration = builder.Configuration.GetConnectionString("Redis");
     options.InstanceName = "CoreApi_"; 
 });
-builder.Services.AddScoped<MySoapServiceReference.IBookService, MySoapServiceReference.BookServiceClient>();
+builder.Services.AddScoped<MySoapServiceReference.IBookService, MySoapServiceReference.BookServiceClient>(); 
 builder.Services.AddScoped<CustomerCRUDproject.Services.WcfBookServiceClient>();
 builder.Services.AddScoped<ServicePlanSeeder>();
 
@@ -51,8 +53,6 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
-
-
 
 using (var scope = app.Services.CreateScope())
 {

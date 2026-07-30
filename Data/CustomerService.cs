@@ -1,7 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using CustomerCRUDproject.DTOs;
 using CustomerCRUDproject.Models;
 using CustomerCRUDproject.Services;
+using CustomerCRUDproject.Messaging;
 
 namespace CustomerCRUDproject.Data
 {
@@ -9,11 +10,13 @@ namespace CustomerCRUDproject.Data
     {
         private readonly ApplicationDbContext _context;
         private readonly ILogger<CustomerService> _logger;
+        private readonly IRabbitMqPublisher _publisher;
 
-        public CustomerService(ApplicationDbContext context, ILogger<CustomerService> logger)
+        public CustomerService(ApplicationDbContext context, ILogger<CustomerService> logger, IRabbitMqPublisher publisher)
         {
             _context = context;
             _logger = logger;
+            _publisher = publisher;
         }
 
         public async Task<IEnumerable<CustomerReadDto>> GetAllCustomers()
@@ -79,6 +82,25 @@ namespace CustomerCRUDproject.Data
             await _context.SaveChangesAsync();
             _logger.LogInformation("New customer created with ID: {CustomerId}", newCustomer.Id);
 
+            try
+            {
+                _publisher.Publish(new CrmEventMessage
+                {
+                    Event = "CustomerCreated",
+                    EntityType = "Customer",
+                    EntityId = newCustomer.Id,
+                    Data = new Dictionary<string, object>
+                    {
+                        { "Name", newCustomer.FullName },
+                        { "Email", newCustomer.Email }
+                    }
+                }, "customer.created");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to publish CustomerCreated event for customer {CustomerId}", newCustomer.Id);
+            }
+
             var CustomerDto = new CustomerReadDto
             {
                 Id = newCustomer.Id,
@@ -109,6 +131,20 @@ namespace CustomerCRUDproject.Data
 
             await _context.SaveChangesAsync();
             _logger.LogInformation("Customer with ID {CustomerId} updated successfully.", id);
+
+            try
+            {
+                _publisher.Publish(new CrmEventMessage
+                {
+                    Event = "CustomerUpdated",
+                    EntityType = "Customer",
+                    EntityId = customer.Id
+                }, "customer.updated");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to publish CustomerUpdated event for customer {CustomerId}", id);
+            }
             return new CustomerReadDto
             {
                 Id = customer.Id,
@@ -139,6 +175,20 @@ namespace CustomerCRUDproject.Data
             await _context.SaveChangesAsync();
             _logger.LogInformation("Customer with ID {CustomerId} patched successfully.", id);
 
+            try
+            {
+                _publisher.Publish(new CrmEventMessage
+                {
+                    Event = "CustomerUpdated",
+                    EntityType = "Customer",
+                    EntityId = customer.Id
+                }, "customer.updated");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to publish CustomerUpdated event for customer {CustomerId}", id);
+            }
+
             var CustomerDto = new CustomerReadDto
             {
                 Id = customer.Id,
@@ -168,6 +218,20 @@ namespace CustomerCRUDproject.Data
 
             await _context.SaveChangesAsync(); 
             _logger.LogInformation("Customer with ID {CustomerId} deleted successfully.", id);
+
+            try
+            {
+                _publisher.Publish(new CrmEventMessage
+                {
+                    Event = "CustomerDeleted",
+                    EntityType = "Customer",
+                    EntityId = id
+                }, "customer.deleted");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to publish CustomerDeleted event for customer {CustomerId}", id);
+            }
             return true;
         }
     }

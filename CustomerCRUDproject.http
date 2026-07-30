@@ -39,4 +39,4 @@ Content-Type: application/json
 }
 
 ### Delete Customer
-DELETE {{CustomerCRUDproject_HostAddress}}/api/customers/1
+DELETE {{CustomerCRUDproject_HostAddress}}/api/customers/4
